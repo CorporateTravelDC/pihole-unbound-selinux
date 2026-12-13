@@ -1,0 +1,73 @@
+# /etc/pihole-lists-export/export.conf -- the weekly lists export (scripts/lists-export-job.py). KEY=VALUE, read as
+# text, never sourced. Copied here by `lists-export-job.py install` when absent; deployment values live only in the
+# installed copy, never in the repo.
+
+# nudge (default): prepare the commit (below) and tell someone when the live lists differ from a repository's HEAD.
+# push: the narrow allowance (end of this file), DNS repo only; it falls back to nudge on any refusal.
+MODE=nudge
+# the repo checkout whose lists/ is compared (read only)
+REPO=/opt/pihole-unbound-selinux
+STAGING=/var/lib/pihole-lists-export
+GRAVITY_DB=/etc/pihole/gravity.db
+NFT_TABLE=ctdc_dnslock
+# names, suffixes, words and networks never exported (see scripts/export-lists.py); keep it out of the repo
+EXCLUDE=/etc/pihole-lists-export/exclude.conf
+
+# never run on these uplinks (space-separated interface names; empty = no check)
+METERED_IFACES=
+# the load gate: max(DEFAULT, 24 h median + HEADROOM), never above CAP, from a baseline state file
+# ({"median_24h": ..., "updated_at": ...}); empty = no gate. Waits up to LOAD_WAIT_MIN, then skips the week.
+LOAD_BASELINE_STATE=
+LOAD_GATE_DEFAULT=
+LOAD_GATE_HEADROOM=
+LOAD_GATE_CAP=
+LOAD_WAIT_MIN=60
+
+# optional: {"name": {"discovered": "YYYY-MM-DD", "kind": "..."}} from your own DNS watch, for gig-app first-seen dates
+GIG_META=
+
+# Prepare the commit (MODE=nudge, and the fallback of MODE=push): for each target whose HEAD differs from the export,
+# a sha256-pinned patch and a dated relay rendered from PREP_TEMPLATE_DIR/relay-<target>.template
+# (config/lists-export/relay.template.example), written to PREP_RELAY_DIR with a stable short-name symlink.
+# Empty PREP_RELAY_DIR = nudge only, with RELAY_CMD below as the instruction.
+PREP_RELAY_DIR=
+PREP_TEMPLATE_DIR=/etc/pihole-lists-export
+# how the nudge tells you to run it; {dir} and {short} are filled in
+PREP_RUN_CMD=bash {dir}/{short}
+PREP_DNS_SHORT=rlists-dns
+PREP_DNS_TESTS=tests/test_lists_files.py tests/test_repo_hygiene.py
+# a second repository that keeps a copy of the main lists (never the gig-app lists); empty = none
+PREP_CTDI_REPO=
+PREP_CTDI_SUBDIR=config/pihole/lists
+PREP_CTDI_SHORT=rlists
+PREP_CTDI_TESTS=tests/scripts/test_pihole_lists.py
+
+# the nudge: ntfy (docs/ALERTS.md) and/or a note in a shared folder; empty = log only
+NTFY_URL=
+NTFY_TOPIC=
+NTFY_TOKEN_FILE=
+NTFY_PRIORITY=3
+HANDOFF_DIR=
+HANDOFF_NAME=dns-lists-export
+# the command shown in the nudge
+RELAY_CMD=
+
+# Narrow push (MODE=push), OFF until provisioned. The owner provisions, never this job:
+#   1. a dedicated unix user (PUSH_USER) and its own clone of this repository (PUSH_CLONE), nothing else in it;
+#   2. a deploy key with write access to THIS repository only (PUSH_DEPLOY_KEY, readable by PUSH_USER only);
+#   3. a list-signing identity that is not the owner's key (PUSH_GNUPGHOME, PUSH_SIGNING_KEY), used by this job only;
+#   4. PUSH_AUTHOR_NAME / PUSH_AUTHOR_EMAIL for the commits.
+# The job then commits only list files and the gig-app data/outputs under lists/ (anything else, a file over
+# PUSH_MAX_FILE_KB, or an entry the exclusion check refuses stops it), runs the scrubber verify and the list tests,
+# signs with the list-signing identity, pushes, and writes a receipt (each file's sha256, counts, commit) to
+# LEDGER_DIR and HANDOFF_DIR. Any refusal falls back to the prepared relay and the nudge.
+PUSH_USER=
+PUSH_CLONE=
+PUSH_BRANCH=main
+PUSH_DEPLOY_KEY=
+PUSH_GNUPGHOME=
+PUSH_SIGNING_KEY=
+PUSH_AUTHOR_NAME=
+PUSH_AUTHOR_EMAIL=
+PUSH_MAX_FILE_KB=4096
+LEDGER_DIR=

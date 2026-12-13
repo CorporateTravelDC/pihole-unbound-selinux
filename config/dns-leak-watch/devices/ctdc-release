@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# ctdc-release -- release THIS device from the box's DNS hold (2026-11-28). One script for every device: a Linux laptop
+# (bind it to a key; it needs no terminal) and Android (Termux + Termux:Widget, one tap; Termux:API for the box).
+#
+# Every prompt is the same blank box with a blinking cursor: no title, no label, no name.
+#   0  (2026-12-06) the gate's sshd answers (a held, GATE-ONLY device still reaches it): no portal steps, straight on
+#   1  (Linux) no tunnel to the box -> a captive portal: the blank box takes your sudo password, then for at most 5
+#      minutes (a timer re-locks it even if you walk away) only neverssl.com and the portal's own host resolve through
+#      the venue's DNS; neverssl.com triggers the portal and the portal page opens. Enter re-locks; typing "all"
+#      first opens every name to the venue for a portal that needs more (2026-12-01)
+#   2  the lockdown check (when this device has it); all passing = nothing to release
+#   3  `ssh <op>@<box> release` with this device's release key, which the box pins to scripts/device-release-gate.sh:
+#      a laptop FIDO2 key asks its PIN in the blank box (and wants a touch); when the box answers "ready", the blank
+#      box takes your approval-key passphrase and it goes to the box on stdin (never a command line). The box signs
+#      this device's own release request with it. No answer within 10 minutes, or a wrong passphrase, LOCKS this
+#      device's key on the box until you unlock it there in your own shell.
+#
+# Settings (read, never sourced) from ~/.config/ctdc-release.conf, key=value:
+#   BOX=<box tailnet name>   OP=corporatetraveldc   KEY=~/.ssh/id_ctdc_release   CHECK=/usr/local/bin/dns-lockdown-check.sh
+#   KEY=~/.ssh/a,~/.ssh/b,~/.ssh/c  (2026-11-29: up to three keys, tried in order -- the FIDO keys first, the file key
+#              last as the fallback when no security key is plugged in; a missing file is skipped)
+#   PORT=2242  (the gate's own sshd, 2026-11-29: Tailscale SSH owns port 22 and never applies a release key's
+#              forced command; docs/DEVICE_RELEASE_SSHD.md)
+#   SHOW=yes  (optional: a 2-word note when it finishes; by default nothing shows and the result is only logged)
+set -uo pipefail
+SELF="$(readlink -f "$0")"
+ANDROID=0; [[ "${PREFIX:-}" == *com.termux* ]] && ANDROID=1
+
+box() {   # the blank box: prints what was typed (nothing on cancel or after 10 minutes)
+  if [[ $ANDROID == 1 ]] && command -v termux-dialog >/dev/null; then
+    termux-dialog text -p -t " " 2>/dev/null | sed -n 's/^ *"text": "\(.*\)",\{0,1\}$/\1/p' | head -1
+  elif [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v yad >/dev/null; then
+    yad --entry --hide-text --undecorated --no-buttons --center --on-top --skip-taskbar --title=" " --text="" \
+        --width=280 --timeout=600 2>/dev/null
+  elif [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v zenity >/dev/null; then
+    zenity --entry --hide-text --title=" " --text="" --timeout=600 2>/dev/null
+  else
+    local v; IFS= read -r -s -t 600 v </dev/tty 2>/dev/null; echo >/dev/tty; printf '%s\n' "$v"
+  fi
+}
+# ssh asks for a FIDO2 PIN through here (SSH_ASKPASS); a touch notice (SSH_ASKPASS_PROMPT=none) shows nothing
+if [[ -n "${CTDC_ASKPASS:-}" ]]; then [[ "${SSH_ASKPASS_PROMPT:-}" == none ]] && exit 0; box; exit 0; fi
+
+say() {   # subtle by default: the result goes only to a private log (SHOW=yes in the settings shows a 2-word note)
+  local log="${XDG_CACHE_HOME:-$HOME/.cache}/ctdc-release.log"
+  mkdir -p "$(dirname "$log")" 2>/dev/null; printf '%s %s\n' "$(date -u +%FT%TZ)" "$1" >> "$log" 2>/dev/null; chmod 600 "$log" 2>/dev/null
+  [[ "$(get SHOW)" == yes ]] || return 0
+  if [[ $ANDROID == 1 ]] && command -v termux-toast >/dev/null; then termux-toast -s "$1"
+  elif command -v notify-send >/dev/null && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then notify-send -t 4000 " " "$1"
+  fi
+}
+CONF="${CTDC_RELEASE_CONF:-$HOME/.config/ctdc-release.conf}"
+get() { grep -m1 -E "^$1=" "$CONF" 2>/dev/null | cut -d= -f2- | tr -cd 'A-Za-z0-9._/:@~,-'; }
+BOX="$(get BOX)"; OP="$(get OP)"; OP="${OP:-corporatetraveldc}"
+KEY="$(get KEY)"; KEY="${KEY:-$HOME/.ssh/id_ctdc_release}"
+KEYS=(); IFS=, read -r -a _k <<< "$KEY"
+for _x in "${_k[@]:0:3}"; do _x="${_x/#\~/$HOME}"; [[ -f "$_x" ]] && KEYS+=(-i "$_x"); done
+CHECK="$(get CHECK)"; CHECK="${CHECK:-/usr/local/bin/dns-lockdown-check.sh}"
+PORT="$(get PORT)"; [[ "$PORT" =~ ^[0-9]{1,5}$ ]] || PORT=2242
+[[ -n "$BOX" && ${#KEYS[@]} -gt 0 ]] || { say "not set up"; exit 2; }
+# StrictHostKeyChecking=yes: a key-bound run has no terminal, so an unknown host key is refused, never asked about
+# (connect once by hand first so the box's host key is recorded)
+SSH=(ssh -p "$PORT" "${KEYS[@]}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8 -o ServerAliveInterval=15)
+reach() { tailscale ping -c 1 --timeout 5s "$BOX" >/dev/null 2>&1; }   # Linux; Android goes straight to the box
+# 2026-12-06 (operator): does the gate's own sshd (PORT) answer? A device held GATE-ONLY by the box (a re-login hold,
+# a lockdown) still reaches it, and the captive-portal steps only get in the way there (12-03: the portal branch ran
+# and crashed). No authentication is attempted (no FIDO PIN or touch, nothing reaches the forced command): "Permission
+# denied" means the box's sshd answered with the recorded host key (StrictHostKeyChecking=yes).
+gate_up() {   # (not a pipe into grep: under pipefail ssh's own 255 would win)
+  local out
+  out="$("${SSH[@]}" -o BatchMode=yes -o PreferredAuthentications=none "$OP@$BOX" true </dev/null 2>&1)"   # ConnectTimeout=8 (SSH)
+  [[ "$out" == *"Permission denied"* ]]
+}
+
+if [[ $ANDROID == 0 ]]; then
+  # 2026-12-06 (operator): the uplink from BOTH families (an IPv6-only network, or routing through an exit node, left
+  # the IPv4 default empty), else the connected Wi-Fi device; never tailscale0. Empty = refuse below, never `nmcli ""`.
+  WIFI="$( { ip -4 route show default table main; ip -6 route show default table main; } 2>/dev/null \
+           | awk '{for (i = 1; i < NF; i++) if ($i == "dev" && $(i+1) != "tailscale0") {print $(i+1); exit}}' | head -1)"
+  [[ -n "$WIFI" ]] || WIFI="$(nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null | awk -F: '$2=="wifi" && $3=="connected"{print $1; exit}')"
+  relock() { [[ -n "$WIFI" ]] && sudo -n resolvectl revert "$WIFI" 2>/dev/null
+             sudo -n tailscale set --exit-node="$BOX" --exit-node-allow-lan-access=true
+             sudo -n systemctl stop ctdc-portal-revert.timer 2>/dev/null; true; }
+  [[ "${1:-}" == --relock ]] && { relock; exit 0; }
+  if gate_up; then
+    :                                                # gate-only (or simply online): no portal steps
+  elif ! reach; then
+    if [[ -z "$WIFI" ]]; then
+      echo "ctdc-release: no uplink interface (no IPv4 or IPv6 default route outside tailscale0, no connected Wi-Fi);" \
+           "nothing changed" >&2
+      say "no uplink"; exit 1
+    fi
+    pw="$(box)"
+    printf '%s\n' "$pw" | sudo -S -p '' -v 2>/dev/null || { pw=""; say "denied"; exit 1; }
+    pw=""
+    dns="$(nmcli -g DHCP4.OPTION device show "$WIFI" | sed -n 's/^domain_name_servers = //p' | head -1)"
+    [[ -n "$dns" ]] || dns="$(nmcli -g DHCP6.OPTION device show "$WIFI" | sed -n 's/^dhcp6_name_servers = //p' | head -1)"
+    [[ -n "$dns" ]] || { say "no portal DNS"; exit 1; }
+    sudo -n systemd-run --quiet --on-active=5min --unit=ctdc-portal-revert "$SELF" --relock
+    sudo -n tailscale set --exit-node=
+    # 2026-12-01 (operator): only neverssl.com and the portal's own host go to the venue's DNS, not every name.
+    # neverssl.com is plain HTTP and never redirects on an open network, so the portal intercepts it and its
+    # redirect names the portal host; that one host is added. A portal that answers with its page in place (no
+    # redirect) is opened at neverssl.com itself. If the portal needs other names too, typing "all" in the blank
+    # box opens every name to the venue until the 5-minute re-lock, as before.
+    sudo -n resolvectl dns "$WIFI" $dns; sudo -n resolvectl domain "$WIFI" '~neverssl.com'
+    loc="$(curl -s --max-time 8 -o /dev/null -w '%{redirect_url}' http://neverssl.com/ 2>/dev/null)"
+    phost="${loc#*://}"; phost="${phost%%[/:?#]*}"
+    if [[ -n "$phost" && "$phost" =~ ^[A-Za-z0-9.-]+$ && "$phost" != *neverssl.com ]]; then
+      sudo -n resolvectl domain "$WIFI" '~neverssl.com' "~$phost"
+      xdg-open "$loc" >/dev/null 2>&1 &
+    else
+      xdg-open http://neverssl.com >/dev/null 2>&1 &
+    fi
+    if [[ "$(box)" == all ]]; then                   # the portal needs more names: open them all (re-lock timer runs)
+      sudo -n resolvectl domain "$WIFI" '~.'
+      box >/dev/null
+    fi                                               # Enter in the blank box once the portal says you're online
+    relock
+    for _i in $(seq 1 30); do reach && break; sleep 2; done
+  fi
+fi
+
+if [[ -x "$CHECK" ]] && "$CHECK" >/dev/null 2>&1; then say "clear"; exit 0; fi
+
+export SSH_ASKPASS="$SELF" SSH_ASKPASS_REQUIRE=force CTDC_ASKPASS=1
+coproc GATE { "${SSH[@]}" "$OP@$BOX" release 2>/dev/null; }
+# 2026-12-06 (operator): copy the coproc's fds at once. Bash unsets GATE when ssh exits, so an early exit made a later
+# ${GATE[1]} fail under set -u ("GATE[1]: unbound variable", 12-03). Gone already = no answer.
+gin=""; gout=""
+if [[ -n "${GATE[0]:-}" && -n "${GATE[1]:-}" ]]; then exec {gin}<&"${GATE[0]}" {gout}>&"${GATE[1]}"; fi
+trap '' PIPE                                         # a write after ssh exits fails quietly, never kills the run
+unset CTDC_ASKPASS
+result="no answer"
+while [[ -n "$gin" ]] && IFS= read -r -t 630 line <&"$gin"; do
+  case "$line" in
+    ready)  pw="$(CTDC_ASKPASS= box)"; printf '%s\n' "$pw" >&"$gout" 2>/dev/null; pw="" ;;
+    signed) result="released"; break ;;
+    locked) result="locked"; break ;;
+    "no request"|refused) result="nothing pending"; break ;;
+  esac
+done
+[[ -n "$gout" ]] && exec {gout}>&-
+[[ -n "$gin" ]] && exec {gin}<&-
+say "$result"
+[[ "$result" == released ]] || exit 1
+if [[ -x "$CHECK" ]]; then
+  for _i in 1 2 3 4; do sleep 60; "$CHECK" >/dev/null 2>&1 && { say "clear"; exit 0; }; done
+fi

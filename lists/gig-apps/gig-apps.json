@@ -1,0 +1,111 @@
+{
+  "default_mode": "audit",
+  "enforce_rule": "status=listed and breakage not breaks:*",
+  "generated_at": "2026-12-11",
+  "platforms": {
+    "amazon-flex": {
+      "deny_exact": [],
+      "deny_regex": [],
+      "enforce_eligible": []
+    },
+    "doordash": {
+      "deny_exact": [
+        {
+          "breakage": "unknown",
+          "category": "telemetry",
+          "domain": "iguazu.doordash.com",
+          "status": "proposed"
+        },
+        {
+          "breakage": "unknown",
+          "category": "crash-reporting",
+          "domain": "o17585.ingest.sentry.io",
+          "status": "proposed"
+        }
+      ],
+      "deny_regex": [],
+      "enforce_eligible": []
+    },
+    "grubhub": {
+      "deny_exact": [],
+      "deny_regex": [],
+      "enforce_eligible": []
+    },
+    "instacart": {
+      "deny_exact": [],
+      "deny_regex": [],
+      "enforce_eligible": []
+    },
+    "lyft": {
+      "deny_exact": [
+        {
+          "breakage": "unknown",
+          "category": "telemetry",
+          "domain": "api.lyft.bitdrift.io",
+          "status": "proposed"
+        }
+      ],
+      "deny_regex": [],
+      "enforce_eligible": []
+    },
+    "shipt": {
+      "deny_exact": [],
+      "deny_regex": [],
+      "enforce_eligible": []
+    },
+    "uber": {
+      "deny_exact": [
+        {
+          "breakage": "safe-to-block-tested",
+          "category": "unknown",
+          "domain": "ak04a6qc.uber.com",
+          "status": "listed"
+        },
+        {
+          "breakage": "safe-to-block-tested",
+          "category": "unknown",
+          "domain": "cn-geo1.uber.com",
+          "status": "listed"
+        },
+        {
+          "breakage": "safe-to-block-tested",
+          "category": "unknown",
+          "domain": "driver.android.mobile-config.uber.com",
+          "status": "listed"
+        },
+        {
+          "breakage": "safe-to-block-tested",
+          "category": "unknown",
+          "domain": "fpfcpn2u.uber.com",
+          "status": "listed"
+        },
+        {
+          "breakage": "safe-to-block-tested",
+          "category": "unknown",
+          "domain": "pusher.uber.com",
+          "status": "listed"
+        },
+        {
+          "breakage": "safe-to-block-tested",
+          "category": "unknown",
+          "domain": "vehicles.uber.com",
+          "status": "listed"
+        }
+      ],
+      "deny_regex": [],
+      "enforce_eligible": [
+        "ak04a6qc.uber.com",
+        "cn-geo1.uber.com",
+        "driver.android.mobile-config.uber.com",
+        "fpfcpn2u.uber.com",
+        "pusher.uber.com",
+        "vehicles.uber.com"
+      ]
+    },
+    "walmart-spark": {
+      "deny_exact": [],
+      "deny_regex": [],
+      "enforce_eligible": []
+    }
+  }
+}

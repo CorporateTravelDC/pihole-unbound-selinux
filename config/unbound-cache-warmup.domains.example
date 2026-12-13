@@ -1,0 +1,8 @@
+# /etc/unbound-cache-warmup.domains -- names scripts/unbound-cache-warmup.sh resolves right after boot, so the first
+# real lookups do not pay for a cold recursive walk. One name per line; # starts a comment. Put the names YOUR services
+# resolve on every request (your own sites, time servers, update and data-feed hosts). Example names only here.
+example.com
+www.example.com
+api.example.net
+2.fedora.pool.ntp.org
+controlplane.tailscale.com

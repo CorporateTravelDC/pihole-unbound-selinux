@@ -1,0 +1,45 @@
+name: New gig-app endpoint
+description: Propose a telemetry/analytics domain used by a gig-platform app. Proof required; no personal data.
+labels: ["gig-apps", "proposed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **No proof, no entry, and no personal data.** Never paste account/driver IDs, emails, phone numbers,
+        locations, device IDs, tokens or your IP address. Read lists/gig-apps/CONTRIBUTING.md first.
+  - type: input
+    id: domain
+    attributes: {label: Domain (or regex), placeholder: telemetry.example.com}
+    validations: {required: true}
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [uber, lyft, doordash, instacart, grubhub, amazon-flex, walmart-spark, shipt, other (say which below)]
+    validations: {required: true}
+  - type: dropdown
+    id: category
+    attributes: {label: Category, options: [telemetry, analytics, ads, crash-reporting, attribution, unknown]}
+    validations: {required: true}
+  - type: input
+    id: app
+    attributes: {label: App and version, placeholder: "Demo Driver 4.512.10000 (Android 15)"}
+    validations: {required: true}
+  - type: textarea
+    id: method
+    attributes: {label: How you saw it (method), description: "Resolver query log while online, a published list (link + its license), a paper, a tracker report..."}
+    validations: {required: true}
+  - type: dropdown
+    id: breakage
+    attributes: {label: Did blocking it break anything?, options: ["not tested (unknown)", "blocked while working, nothing broke (safe-to-block-tested)", "it broke something (breaks:<what>, describe below)"]}
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes: {label: Notes, description: "For how long you blocked it, what broke, links. No personal data."}
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no account IDs, emails, phone numbers, locations, device IDs, tokens or IP addresses.
+          required: true

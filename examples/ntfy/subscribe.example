@@ -1,0 +1,4 @@
+# Subscribe on a phone or desktop (the ntfy app, or `ntfy subscribe`) to the topics your watches publish to:
+#   https://ntfy.example.com/dns-alerts        priority 5: act now
+#   https://ntfy.example.com/dns-info          priority 3-4: information, weekly lists nudges
+# Log in as the read-only user (acl.sh.example).

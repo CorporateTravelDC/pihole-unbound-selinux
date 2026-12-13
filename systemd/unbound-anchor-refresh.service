@@ -1,37 +1,21 @@
-# /etc/systemd/system/unbound-anchor-refresh.service
-#
-# PURPOSE:
-#   Fires once per boot, 5 seconds after Unbound starts, to refresh
-#   the DNSSEC root trust anchor against live internet and restart
-#   Unbound with a valid anchor.
-#
-#   This solves the chicken-and-egg problem where Unbound starts before
-#   internet is fully available, loads a stale anchor, and returns
-#   SERVFAIL for all DNSSEC-signed domains.
-#
-# DEPLOY:
-#   sudo cp systemd/unbound-anchor-refresh.service \
-#        /etc/systemd/system/unbound-anchor-refresh.service
-#   sudo systemctl daemon-reload
-#   sudo systemctl enable unbound-anchor-refresh.service
-
 [Unit]
 Description=Refresh Unbound DNSSEC anchor after network is up
-After=network-online.target unbound.service
-Wants=network-online.target unbound.service
-# Wants=, not Requires=, for unbound.service: this unit's own ExecStart
-# ends with `systemctl restart unbound`. Requires= means "if the required
-# unit deactivates, deactivate me too" -- so restarting unbound.service
-# from inside this unit's own script caused systemd to immediately
-# SIGTERM this unit mid-script (confirmed live 2026-07-11: it "failed"
-# with status=15/TERM every single run, ~12s in, right after issuing the
-# restart, even though the anchor refresh + unbound restart both actually
-# succeeded). Wants= keeps the same startup ordering (After= above) without
-# the self-kill.
+After=network-online.target
+Wants=network-online.target
+# Requires=unbound.service intentionally ABSENT.
+# The original had Requires= which caused a restart loop: calling
+# "systemctl restart unbound" from ExecStart caused systemd to stop
+# this service too (via the Requires binding), then re-trigger it endlessly.
+#
+# This service is a boot-time safety net only — it runs once after
+# network-online.target is reached on boot. Ongoing network-up events
+# (wired/wireless connect, reconnect) are handled by the NM dispatcher:
+# /etc/NetworkManager/dispatcher.d/99-unbound-anchor
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c 'sleep 5 && /usr/sbin/unbound-anchor -a /var/lib/unbound/root.key; /usr/bin/systemctl restart unbound'
+ExecStart=/usr/local/sbin/unbound-anchor-update
+# Wrapper exits 0 in all normal cases (handles both anchor-current and anchor-updated)
 RemainAfterExit=yes
 
 [Install]

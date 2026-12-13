@@ -1,0 +1,11 @@
+# /etc/pihole-lists-export/exclude.conf -- what the lists export must never publish (scripts/export-lists.py).
+# Keep the real file out of the repo: it names your own services. Reserved example names only here.
+#   suffix NAME   the name and everything under it
+#   exact NAME    that one entry
+#   token WORD    any entry containing WORD as a label or word
+#   net CIDR      addresses inside CIDR
+suffix home.example
+suffix corp.example.test
+exact printer.example.com
+token myhousename
+net 198.51.100.0/24

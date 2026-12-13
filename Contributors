@@ -4,3 +4,7 @@ Georou
 https://github.com/georou/pihole-selinux
 Core Submodule allowing for the hardened baseline for DNS Filtering/Blocking while under SELinux
 Personal Blog: https://tellmeaboot.com
+
+HaGeZi (@hagezi)
+https://github.com/hagezi/dns-blocklists
+DNS Blocklists: the encrypted-DNS resolver address list (ips/doh.txt) behind lists/doh-ip4.txt and the DNS lock (GPL-3.0; see lists/NOTICE-doh-ip4.md)

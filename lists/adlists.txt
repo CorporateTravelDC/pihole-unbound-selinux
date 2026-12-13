@@ -1,0 +1,11 @@
+# adlists.txt -- Pi-hole blocklist subscriptions (adlist URLs, block type)
+# Exported from a live Pi-hole by scripts/export-lists.py; import with scripts/import-lists.sh.
+# See lists/README.md and lists/IMPORT.md.
+# generated-at: 2026-12-12T04:01Z
+# entries: 6
+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/doh.txt
+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt
+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.txt
+https://raw.githubusercontent.com/kboghdady/youTube_ads_4_pi-hole/refs/heads/master/youtubelist.txt
+https://www.github.developerdan.com/hosts/lists/amp-hosts-extended.txt
+https://www.github.developerdan.com/hosts/lists/dating-services-extended.txt

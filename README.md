@@ -1,8 +1,50 @@
 # pihole-unbound-selinux-internal
 
-> Sanitized public reference. All addresses, hostnames and keys are placeholders; substitute your own.
+> The private source of a public mirror. It carries stand-ins only (`100.64.0.x` tailnet addresses, example.com
+> names, documentation address ranges); your own values go in untracked config files on your own resolver.
 
-Pi-hole v6 + Unbound recursive resolver + SELinux enforcing -- Fedora 43+.
+Pi-hole v6 + Unbound recursive resolver + SELinux enforcing -- Fedora 43+. MIT licensed (`LICENSE`), except `lists/doh-ip4.txt` (GPL-3.0, from HaGeZi; see `lists/NOTICE-doh-ip4.md`).
+
+## One Resolver Everywhere
+
+**What is exposed.** Every phone, laptop and server asks some resolver where to connect, and that resolver sees every
+name. By default it is whoever runs the network you are on: the hotel, the airport, the mobile carrier. An app can
+also ignore the network's choice and ask its own resolver over encrypted DNS. So a device's DNS history ends up in
+several places, and none of them is yours.
+
+**Why nobody notices.** It all works. Pages load and apps run, and there is no warning when a lookup goes somewhere
+else. The first sign is usually a filtered name that resolves on one network and not another, or an app that keeps
+working after you blocked it.
+
+**What this repository does.** It makes one resolver the only resolver, for every device, on every network:
+
+1. **Mesh VPN.** Each device joins a private mesh network (Tailscale). Wherever it is, its DNS goes to the same box.
+2. **Pi-hole.** The box answers every lookup first, applying the block and allow lists (`config/pihole/`).
+3. **Unbound.** Anything Pi-hole does not answer is resolved recursively by Unbound on the same box. No upstream
+   provider sees the queries.
+4. **Local root.** Unbound keeps its own copy of the root zone (RFC 8806, `config/dns-root/`). Even the first step of
+   a lookup stays on the box.
+5. **DNS lock.** A firewall table (`config/dns-lock/`) stops everything else. Plain DNS (53), DNS over TLS (853), DoQ
+   (8853) and DNS over HTTPS to known resolver addresses (443), over IPv4 and IPv6, are refused unless they come
+   through Pi-hole and Unbound. It runs in two steps:
+   - **Audit first.** Every bypass is logged with the user ID that tried it, and nothing is blocked.
+   - **Then enforce**, once only the resolver itself shows up in the log.
+
+   The one exception is the uplink health probes. They may reach three public addresses on 443 under their own group,
+   and nothing else.
+6. **Watches.** The leak watch (`config/dns-leak-watch/`) checks that each device's traffic matches its lookups, and
+   holds a device that leaks (`docs/LEAK_WATCH_RELEASE.md`). The latency guard keeps the resolver fast under load
+   (`config/dns-latency/`). The endpoint watch tells you when an app starts using new names
+   (`config/dns-endpoint-watch/`).
+
+The full story, for readers rather than installers:
+[One Resolver Everywhere](https://executivestandard.csexecutiveservices.com/p/one-resolver-everywherehtml), in
+*The Executive Standard*.
+
+**Reference implementation.** Our lists (`lists/`: deny, allow, blocklist subscriptions, and the encrypted-DNS
+resolver addresses over IPv4 and IPv6) and the gig-app lists (`lists/gig-apps/`) are the reference implementation.
+They are what runs on our own production resolver, and what *The Executive Standard* writes about. A plain install
+imports none of them. You build your own on the same mechanics, or import ours (`lists/IMPORT.md`).
 
 Tested on:
 
@@ -139,18 +181,46 @@ gdm/
   custom.conf                    GDM config (Wayland disabled)
 docs/
   INSTALL.md                     Step-by-step install guide + known issues
+  DNS_LEAK_WATCH.md, DNS_LATENCY.md   the watches
+  LEAK_WATCH_RELEASE.md          how a held device is released
+  ALERTS.md                      ntfy alerts (templates in examples/ntfy/)
+config/
+  dns-lock/                      the DNS lock (nft table, MagicDNS forward template, encrypted-DNS address lists)
+  dns-root/                      Unbound's local root zone (RFC 8806)
+  dns-leak-watch/                per-device leak watch and holds
+  dns-latency/                   resolver latency guard
+  dns-endpoint-watch/            one device, one app's names (config-driven; example config only)
+  exit-node/                     exit-node firewall for mesh peers
+  pihole/profiles/               aggressive encrypted-DNS profile, merged blocklists, app allow profile
+  lists-export/                  the weekly lists export (units, config and relay template examples)
+  unbound-cache-warmup.domains.example   names to warm after boot
+lists/                           the reference lists (opt-in; README.md, IMPORT.md) and lists/gig-apps/
+scripts/
+  export-lists.py, lists-export-job.py, import-lists.sh   export, weekly job, import
+  dns-endpoint-watch.py          the endpoint watch
+  scrub-public-tree.py           this repo's public-mirror scrubber (TREE_SHA, --verify-only TREE, --verify-dir DIR)
+  check-sync.py                  the copied files still match SYNCED.json
+  forbidden_names.py             hashed vendor and deployment names (kept out of code and default lists)
+  run-tests.sh                   the tests, gently (nice 19, idle I/O)
+tests/                           pytest; `bash scripts/run-tests.sh`
+SYNCED.json                      which files are copied from the source repository, at which revision
 ```
+
+Most of `config/`, the watches' docs and their tests are copied from the repository this stack was built in, by
+that repository's `scripts/dns-repo-sync.py`, with deployment values replaced by stand-ins. `SYNCED.json` lists them;
+change them at the source, not here (`scripts/check-sync.py` fails on drift).
 
 ---
 
-## Placeholder substitutions (internal -- real values pre-applied)
+## Stand-ins
 
-| Placeholder | Value |
+| Stand-in | Replace with |
 |---|---|
-| `100.x.x.x` | Tailscale node IP |
-| `tailscale0` | Tailscale interface name |
-| `corporatetraveldc-dispatch` | Hostname |
-| `corporatetraveldc` | Service/admin user |
+| `100.64.0.1` | your resolver's Tailscale address |
+| `100.64.0.11` (and `.5`, `.12`, `.13`) | your other tailnet devices' addresses |
+| `tailscale0` | your Tailscale interface name |
+| `corporatetraveldc-dispatch` | your host name |
+| `corporatetraveldc` | your service/admin user |
 
 ---
 

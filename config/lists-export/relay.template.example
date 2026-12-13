@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# @RELAY@  (short name @SHORT@; @SHORT_LATEST@ always points at the newest)
+# Prepared @AT@ by the weekly lists export (scripts/lists-export-job.py). The job signed, committed and pushed
+# nothing. This relay applies the sha256-pinned patch to @REPO@ (base @BASE@), runs the list tests, and leaves the
+# commit to you. Copy this template to PREP_TEMPLATE_DIR as relay-dns.template (and relay-ctdi.template for a second
+# repository) and replace the last steps with your own signed process.
+#
+# Placeholders the job fills: @RELAY@ @SHORT@ @SHORT_LATEST@ @AT@ @REPO@ @BASE@ @PATCH@ @SHA@ @NAME@,
+# and @TESTS@ @MSG@ as single shell-quoted words.
+set -euo pipefail
+ME="$(readlink -f "${BASH_SOURCE[0]}")"
+if [[ -e "$ME.SUPERSEDED" ]]; then echo "!! this prepared relay was superseded:"; cat "$ME.SUPERSEDED"; exit 1; fi
+printf '%s  %s\n' @SHA@ @PATCH@ | sha256sum -c -
+cd @REPO@
+[[ -z "$(git status --porcelain)" ]] || { echo "!! @REPO@ is not clean; nothing done"; exit 1; }
+git apply --check @PATCH@ || { echo "!! the patch no longer applies: rerun the export to re-cut it on the current HEAD"; exit 1; }
+git apply @PATCH@
+python3 -m pytest -q @TESTS@
+echo "applied @NAME@. Review, then commit with your own signing:"
+echo "  message: "@MSG@

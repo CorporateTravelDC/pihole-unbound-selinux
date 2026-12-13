@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# examples/ntfy/acl.sh.example -- one publishing user for the watches, one reading user for your phone.
+# Example names only; ntfy prompts for each password. Then: ntfy token add dns-watch > /etc/dns-watch/ntfy.token
+set -euo pipefail
+ntfy user add dns-watch
+ntfy user add phone
+ntfy access dns-watch 'dns-*' write-only
+ntfy access phone 'dns-*' read-only

@@ -1,0 +1,26 @@
+[Unit]
+Description=Blocklist merge: hourly existence checks (DS lookups answered by each domain's parent zone) for a budget of registrable domains
+Documentation=https://github.com/CorporateTravelDC/ctdi-dispatch/blob/main/docs/BLOCKLIST_MERGE.md
+After=network-online.target unbound.service
+Wants=network-online.target
+ConditionPathExists=/etc/ctdc-blmerge/merge.conf
+
+[Service]
+Type=oneshot
+# The unbound user: the DNS lock lets only Unbound reach outside DNS. Its own libunbound resolver and cache, so the
+# checks never touch the production Unbound's cache.
+User=unbound
+Group=unbound
+Nice=19
+IOSchedulingClass=idle
+# 2026-12-03 (operator: root-cause the lockdowns): Nice does not reach across cgroups; the batch
+# slice (systemd/system/ctdcbatch.slice, weight 10) makes this hourly check yield to production (it
+# ran 8 min at the top of the hour). Without that slice installed systemd creates it at weight 100.
+Slice=ctdcbatch.slice
+TimeoutStartSec=55min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ctdc-blmerge-check
+ExecStart=/usr/bin/python3 /usr/local/libexec/ctdc-blmerge/blocklist_merge.py check --conf /etc/ctdc-blmerge/merge.conf

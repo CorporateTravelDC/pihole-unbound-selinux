@@ -1,0 +1,16 @@
+[Unit]
+Description=DNS endpoint watch: one device, one app's names, from Pi-hole's query log (config/dns-endpoint-watch)
+After=pihole-FTL.service
+ConditionPathExists=/etc/dns-endpoint-watch/watch.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/dns-endpoint-watch/dns-endpoint-watch.py run
+DynamicUser=yes
+SupplementaryGroups=pihole
+StateDirectory=dns-endpoint-watch
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+Nice=10

@@ -1,0 +1,13 @@
+[Unit]
+Description=Weekly DNS lists export: nudge when the live lists differ from the repo's lists/ (or the narrow push, if provisioned)
+Documentation=file:///opt/pihole-unbound-selinux/lists/README.md
+After=network-online.target corporatetraveldc-dnslock-refresh.service
+Wants=network-online.target
+ConditionPathExists=/usr/local/libexec/pihole-lists-export/lists-export-job.py
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/pihole-lists-export/lists-export-job.py run
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=90min

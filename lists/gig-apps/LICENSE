@@ -1,0 +1,7 @@
+Licensing of lists/gig-apps/ (decided by the maintainer, 2026-12-11)
+
+- The list data -- data/*.json and the generated <platform>.txt, gig-apps-combined.txt and gig-apps.json -- is
+  dedicated to the public domain under CC0 1.0 Universal (see LICENSE-DATA, the full legal code reference).
+- The tools -- tools/*.py -- are under the MIT License (see tools/LICENSE).
+
+Credit for public sources is kept in SOURCES.md and on each entry's evidence, by choice, not as a condition.

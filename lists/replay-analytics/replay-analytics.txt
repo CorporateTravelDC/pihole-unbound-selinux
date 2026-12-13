@@ -1,0 +1,13 @@
+# replay-analytics.txt -- session-replay, monitoring and analytics SDK endpoints (exact domains)
+# OPT-IN: never part of the default install or of lists/deny-exact.txt's import (--lists main). Read README.md.
+# generated-at: 2026-12-12
+# entries: 9
+sr-client-cfg.amplitude.com
+api-sr.amplitude.com
+mh.bf.contentsquare.net
+api-apm.instabug.com
+browser-intake-datadoghq.com
+bam-cell.nr-data.net
+flag.lab.amplitude.com
+sdk.iad-07.braze.com
+device-api.urbanairship.com

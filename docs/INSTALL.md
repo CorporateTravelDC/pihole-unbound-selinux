@@ -69,7 +69,7 @@ sudo bash scripts/harden.sh
 ```bash
 sudo reboot
 # After boot -- wait 30 seconds for anchor refresh to settle
-ping -c3 google.com
+ping -c3 example.com
 systemctl status unbound pihole-FTL tailscaled
 ip route show
 ```
@@ -104,6 +104,6 @@ Requires reboot to take effect.
 
 ### Unbound fails to bind: "cannot assign requested address"
 
-Caused by `interface: 100.x.x.x` in unbound.conf -- Tailscale IP
+Caused by `interface: 100.64.0.1` in unbound.conf -- Tailscale IP
 is not assigned at Unbound start time. Fixed by removing that interface
 line. Unbound now binds to loopback only.

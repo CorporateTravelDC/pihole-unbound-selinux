@@ -1,0 +1,26 @@
+{
+  "platform": "lyft",
+  "entries": [
+    {
+      "domain": "api.lyft.bitdrift.io",
+      "match": "exact",
+      "platform": "lyft",
+      "category": "telemetry",
+      "breakage": "unknown",
+      "status": "proposed",
+      "first_seen": "2026-10-04",
+      "last_confirmed": "2026-10-04",
+      "notes": "Requested as Analytics/Metrics/Telemetry in a public blocklist issue; the requester reported several days blocked with no disruption. Accepted by that list's maintainer. Not reproduced by us.",
+      "evidence": [
+        {
+          "type": "public-source",
+          "date": "2026-10-04",
+          "url": "https://github.com/hagezi/dns-blocklists/issues/11687",
+          "license": "GPL-3.0 (hagezi/dns-blocklists); only the domain fact is used, with citation",
+          "app": "Lyft (app/version not stated)",
+          "method": "public blocklist issue: requester's own blocking test, maintainer-accepted into the list"
+        }
+      ]
+    }
+  ]
+}

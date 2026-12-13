@@ -1,0 +1,47 @@
+{
+  "platform": "doordash",
+  "entries": [
+    {
+      "domain": "iguazu.doordash.com",
+      "match": "exact",
+      "platform": "doordash",
+      "category": "telemetry",
+      "breakage": "unknown",
+      "status": "proposed",
+      "first_seen": "2026-12-11",
+      "last_confirmed": "2026-12-11",
+      "notes": "Listed under a DoorDash section of a personal, work-in-progress public Pi-hole list. Which DoorDash app (consumer or Dasher) is not stated. Not reproduced by us.",
+      "evidence": [
+        {
+          "type": "public-source",
+          "date": "2026-12-11",
+          "url": "https://raw.githubusercontent.com/hroyer/pihole-lists/master/lists/blocklist.txt",
+          "license": "no license stated in the source; only the domain fact is used, with citation",
+          "app": "DoorDash (which app not stated)",
+          "method": "public Pi-hole list entry under a '# DoorDash' heading"
+        }
+      ]
+    },
+    {
+      "domain": "o17585.ingest.sentry.io",
+      "match": "exact",
+      "platform": "doordash",
+      "category": "crash-reporting",
+      "breakage": "unknown",
+      "status": "proposed",
+      "first_seen": "2026-12-11",
+      "last_confirmed": "2026-12-11",
+      "notes": "Error-reporting ingest host (Sentry) listed under the same DoorDash heading. Sentry ingest hosts are per-organisation; blocking this one affects only that organisation's reports. Not reproduced by us.",
+      "evidence": [
+        {
+          "type": "public-source",
+          "date": "2026-12-11",
+          "url": "https://raw.githubusercontent.com/hroyer/pihole-lists/master/lists/blocklist.txt",
+          "license": "no license stated in the source; only the domain fact is used, with citation",
+          "app": "DoorDash (which app not stated)",
+          "method": "public Pi-hole list entry under a '# DoorDash' heading"
+        }
+      ]
+    }
+  ]
+}

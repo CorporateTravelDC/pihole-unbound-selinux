@@ -1,0 +1,14 @@
+# example.allow -- the shape of an <app>.allow file, with reserved example names only. Copy it to <app>.allow (the
+# file name is the app's name: letters, digits and -), replace every name with your app's, then
+#   sudo bash apply.sh add <app>
+#
+#   exact NAME      allow exactly NAME
+#   wild NAME       allow NAME and every name under it
+#   regex ^...$     allow an anchored pattern; it must contain the app's name, so it cannot open other names
+#   allowed NAME    a check: NAME must resolve through Pi-hole after `add`
+#   blocked NAME    a check: NAME must still be blocked (what you meant to keep out)
+exact api.example.test
+wild media.example.test
+regex ^(.+\.)?example-cdn\.example\.net$
+allowed api.example.test
+blocked ads.example.org

@@ -1,0 +1,15 @@
+# deny-exact.txt -- Pi-hole denylist, exact domains (domainlist type 1)
+# Exported from a live Pi-hole by scripts/export-lists.py; import with scripts/import-lists.sh.
+# See lists/README.md and lists/IMPORT.md.
+# generated-at: 2026-12-12T04:01Z
+# entries: 10
+app-measurement.com
+browser-intake-us5-datadoghq.com
+consumer.inapp.customer.io
+firebaselogging.googleapis.com
+lens.usercontent.google.com
+o33249.ingest.sentry.io
+o4506267787395072.ingest.us.sentry.io
+qbrere.launches.appsflyersdk.com
+s2s.singular.net
+us.i.posthog.com

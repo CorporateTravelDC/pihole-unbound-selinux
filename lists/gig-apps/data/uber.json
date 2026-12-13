@@ -1,0 +1,209 @@
+{
+  "platform": "uber",
+  "entries": [
+    {
+      "domain": "fpfcpn2u.uber.com",
+      "match": "exact",
+      "platform": "uber",
+      "category": "unknown",
+      "breakage": "safe-to-block-tested",
+      "status": "listed",
+      "first_seen": "2026-08-12",
+      "last_confirmed": "2026-12-11",
+      "notes": "Listed on the operator's attestation (see evidence).",
+      "evidence": [
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "reporter": "operator",
+          "date": "2026-08-12",
+          "app": "Uber Driver (Android), version unknown",
+          "os": "Android",
+          "method": "DNS anomaly watch on the maintainer's own resolver: the name's CNAME chain left the platform's known CDN pattern (cname-drift); then denylisted"
+        },
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "attestation": true,
+          "reporter": "operator",
+          "date": "2026-12-11",
+          "app": "Uber Driver (Android), versions in use over the period",
+          "os": "Android",
+          "method": "Operator attestation: blocked on the operator's own network while actively driving, proven over at least 3 months and as far back as 7 months in various periods, without breaking the driver app"
+        }
+      ],
+      "listed_by": "operator",
+      "listed_on": "2026-12-11"
+    },
+    {
+      "domain": "ak04a6qc.uber.com",
+      "match": "exact",
+      "platform": "uber",
+      "category": "unknown",
+      "breakage": "safe-to-block-tested",
+      "status": "listed",
+      "first_seen": "2026-08-12",
+      "last_confirmed": "2026-12-11",
+      "notes": "Listed on the operator's attestation (see evidence).",
+      "evidence": [
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "reporter": "operator",
+          "date": "2026-08-12",
+          "app": "Uber Driver (Android), version unknown",
+          "os": "Android",
+          "method": "DNS anomaly watch on the maintainer's own resolver: the name's CNAME chain left the platform's known CDN pattern (cname-drift); then denylisted"
+        },
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "attestation": true,
+          "reporter": "operator",
+          "date": "2026-12-11",
+          "app": "Uber Driver (Android), versions in use over the period",
+          "os": "Android",
+          "method": "Operator attestation: blocked on the operator's own network while actively driving, proven over at least 3 months and as far back as 7 months in various periods, without breaking the driver app"
+        }
+      ],
+      "listed_by": "operator",
+      "listed_on": "2026-12-11"
+    },
+    {
+      "domain": "driver.android.mobile-config.uber.com",
+      "match": "exact",
+      "platform": "uber",
+      "category": "unknown",
+      "breakage": "safe-to-block-tested",
+      "status": "listed",
+      "first_seen": "2026-08-15",
+      "last_confirmed": "2026-12-11",
+      "notes": "Listed on the operator's attestation (see evidence).",
+      "evidence": [
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "reporter": "operator",
+          "date": "2026-08-15",
+          "app": "Uber Driver (Android), version unknown",
+          "os": "Android",
+          "method": "Maintainer's own resolver query log during normal use of the driver app; added to the denylist by hand"
+        },
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "attestation": true,
+          "reporter": "operator",
+          "date": "2026-12-11",
+          "app": "Uber Driver (Android), versions in use over the period",
+          "os": "Android",
+          "method": "Operator attestation: blocked on the operator's own network while actively driving, proven over at least 3 months and as far back as 7 months in various periods, without breaking the driver app"
+        }
+      ],
+      "listed_by": "operator",
+      "listed_on": "2026-12-11"
+    },
+    {
+      "domain": "pusher.uber.com",
+      "match": "exact",
+      "platform": "uber",
+      "category": "unknown",
+      "breakage": "safe-to-block-tested",
+      "status": "listed",
+      "first_seen": "2026-08-19",
+      "last_confirmed": "2026-12-11",
+      "notes": "Name suggests a push/realtime channel; it may carry offers. Treat with care.",
+      "evidence": [
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "reporter": "operator",
+          "date": "2026-08-19",
+          "app": "Uber Driver (Android), version unknown",
+          "os": "Android",
+          "method": "Maintainer's own resolver query log during normal use of the driver app; added to the denylist by hand"
+        },
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "attestation": true,
+          "reporter": "operator",
+          "date": "2026-12-11",
+          "app": "Uber Driver (Android), versions in use over the period",
+          "os": "Android",
+          "method": "Operator attestation: blocked on the operator's own network while actively driving, proven over at least 3 months and as far back as 7 months in various periods, without breaking the driver app"
+        }
+      ],
+      "listed_by": "operator",
+      "listed_on": "2026-12-11"
+    },
+    {
+      "domain": "vehicles.uber.com",
+      "match": "exact",
+      "platform": "uber",
+      "category": "unknown",
+      "breakage": "safe-to-block-tested",
+      "status": "listed",
+      "first_seen": "2026-09-04",
+      "last_confirmed": "2026-12-11",
+      "notes": "The operator's own network began an allow before/after trial on 2026-12-11. That is a measurement, not a breakage finding.",
+      "evidence": [
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "reporter": "operator",
+          "date": "2026-09-04",
+          "app": "Uber Driver (Android), version unknown",
+          "os": "Android",
+          "method": "DNS anomaly watch on the maintainer's own resolver: a never-before-seen name inside a burst of new names from the app; then denylisted"
+        },
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "attestation": true,
+          "reporter": "operator",
+          "date": "2026-12-11",
+          "app": "Uber Driver (Android), versions in use over the period",
+          "os": "Android",
+          "method": "Operator attestation: blocked on the operator's own network while actively driving, proven over at least 3 months and as far back as 7 months in various periods, without breaking the driver app"
+        }
+      ],
+      "listed_by": "operator",
+      "listed_on": "2026-12-11"
+    },
+    {
+      "domain": "cn-geo1.uber.com",
+      "match": "exact",
+      "platform": "uber",
+      "category": "unknown",
+      "breakage": "safe-to-block-tested",
+      "status": "listed",
+      "first_seen": "2026-09-10",
+      "last_confirmed": "2026-12-11",
+      "notes": "Listed on the operator's attestation (see evidence).",
+      "evidence": [
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "reporter": "operator",
+          "date": "2026-09-10",
+          "app": "Uber Driver (Android), version unknown",
+          "os": "Android",
+          "method": "DNS anomaly watch on the maintainer's own resolver: the name's CNAME chain left the platform's known CDN pattern (cname-drift); then denylisted"
+        },
+        {
+          "type": "own-observation",
+          "maintainer": true,
+          "attestation": true,
+          "reporter": "operator",
+          "date": "2026-12-11",
+          "app": "Uber Driver (Android), versions in use over the period",
+          "os": "Android",
+          "method": "Operator attestation: blocked on the operator's own network while actively driving, proven over at least 3 months and as far back as 7 months in various periods, without breaking the driver app"
+        }
+      ],
+      "listed_by": "operator",
+      "listed_on": "2026-12-11"
+    }
+  ]
+}

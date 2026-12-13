@@ -1,0 +1,86 @@
+{
+ "name": "replay-analytics",
+ "version": "2026-12-12",
+ "license": "CC0-1.0 (data); see LICENSE-DATA",
+ "default_install": false,
+ "maintainer": "operator",
+ "evidence_window": {
+  "from": "2026-11-12",
+  "to": "2026-12-12",
+  "method": "Pi-hole long-term query history on the reference deployment: lookups of these vendors' domains that were ANSWERED (not already blocked by the subscribed adlists)"
+ },
+ "entries": [
+  {
+   "domain": "sr-client-cfg.amplitude.com",
+   "vendor": "Amplitude",
+   "category": "session-replay",
+   "what": "Session Replay configuration",
+   "answered_lookups_30d": 11,
+   "status": "listed"
+  },
+  {
+   "domain": "api-sr.amplitude.com",
+   "vendor": "Amplitude",
+   "category": "session-replay",
+   "what": "Session Replay upload",
+   "answered_lookups_30d": 4,
+   "status": "listed"
+  },
+  {
+   "domain": "mh.bf.contentsquare.net",
+   "vendor": "Contentsquare",
+   "category": "session-replay",
+   "what": "session replay / experience analytics collection",
+   "answered_lookups_30d": 6,
+   "status": "listed"
+  },
+  {
+   "domain": "api-apm.instabug.com",
+   "vendor": "Instabug",
+   "category": "rum",
+   "what": "app performance monitoring",
+   "answered_lookups_30d": 50,
+   "status": "listed"
+  },
+  {
+   "domain": "browser-intake-datadoghq.com",
+   "vendor": "Datadog",
+   "category": "rum",
+   "what": "real-user monitoring intake",
+   "answered_lookups_30d": 2,
+   "status": "listed"
+  },
+  {
+   "domain": "bam-cell.nr-data.net",
+   "vendor": "New Relic",
+   "category": "rum",
+   "what": "browser/mobile monitoring beacons",
+   "answered_lookups_30d": 2,
+   "status": "listed"
+  },
+  {
+   "domain": "flag.lab.amplitude.com",
+   "vendor": "Amplitude",
+   "category": "experiment",
+   "what": "experiment flag delivery",
+   "answered_lookups_30d": 10,
+   "status": "listed"
+  },
+  {
+   "domain": "sdk.iad-07.braze.com",
+   "vendor": "Braze",
+   "category": "engagement",
+   "what": "marketing/engagement SDK endpoint",
+   "answered_lookups_30d": 3,
+   "status": "listed"
+  },
+  {
+   "domain": "device-api.urbanairship.com",
+   "vendor": "Airship",
+   "category": "engagement",
+   "what": "push/engagement device registration",
+   "answered_lookups_30d": 4,
+   "status": "listed"
+  }
+ ]
+}

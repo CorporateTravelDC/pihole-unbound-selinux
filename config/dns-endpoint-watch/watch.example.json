@@ -1,0 +1,15 @@
+{
+ "_comment": "EXAMPLE ONLY: reserved example names (RFC 2606/6761) and a documentation address. Copy to /etc/dns-endpoint-watch/watch.json and replace every value with what you observe on your own network (README.md). Lists start empty in a real config.",
+ "client_ip": "192.0.2.10",
+ "watched_suffix": "app.example",
+ "family_label": "the example app",
+ "marker_domains": ["config.app.example", "time.app.example"],
+ "known_good_cname_targets": ["cdn.example.net", "edge.example.org"],
+ "known_blocked": ["telemetry.app.example"],
+ "known_safe_direct": ["login.app.example"],
+ "tracked_endpoints": ["telemetry.app.example", "ads.app.example"],
+ "operator_allowed": ["maps.app.example"],
+ "reconnect_gap_min": 20,
+ "burst_window_s": 120,
+ "ntfy": {"url": "", "topic": "", "token_file": ""}
+}

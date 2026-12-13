@@ -1,0 +1,4 @@
+# public-retired.txt -- files this repository retired ON PURPOSE that may therefore leave the public mirror.
+# scripts/push-public.sh refuses to publish when the public mirror holds a file the private tree lacks, unless the
+# path is listed here. One per line: <path>|<date>|<why>. Anything not listed still blocks the publish.
+unbound/conf.d/60-tailscale-magicdns.conf|2026-12-11|the all-of-ts.net MagicDNS forward was removed in the repo copy (commit 03cad52)

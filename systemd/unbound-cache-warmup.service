@@ -13,6 +13,7 @@
 # DEPLOY:
 #   sudo cp scripts/unbound-cache-warmup.sh /usr/local/sbin/unbound-cache-warmup.sh
 #   sudo chmod +x /usr/local/sbin/unbound-cache-warmup.sh
+#   sudo cp config/unbound-cache-warmup.domains.example /etc/unbound-cache-warmup.domains   (then edit it)
 #   sudo cp systemd/unbound-cache-warmup.service \
 #        /etc/systemd/system/unbound-cache-warmup.service
 #   sudo systemctl daemon-reload

@@ -254,7 +254,7 @@ echo "  GDM Wayland:       $(grep WaylandEnable /etc/gdm/custom.conf 2>/dev/null
 echo "  Anchor timer:      $(systemctl is-active unbound-anchor.timer 2>/dev/null || echo 'check')"
 echo ""
 echo "  Next: sudo reboot"
-echo "  After reboot, wait 30s then: ping -c3 google.com"
+echo "  After reboot, wait 30s then: ping -c3 example.com"
 echo "  Expected: resolves without any manual intervention"
 
 # ---------------------------------------------------------------------------

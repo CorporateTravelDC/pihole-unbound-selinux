@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly DNS lists export, after the Sunday DNS lock refresh (lists/README.md)
+
+[Timer]
+OnCalendar=Sun *-*-* 07:30:00 UTC
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

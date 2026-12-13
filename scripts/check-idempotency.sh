@@ -73,16 +73,16 @@ else
 fi
 
 # DNS resolution test
-if dig @127.0.0.1 -p 5335 google.com +short &>/dev/null; then
-    ok "Unbound resolves google.com"
+if dig @127.0.0.1 -p 5335 example.com +short &>/dev/null; then
+    ok "Unbound resolves example.com"
 else
-    fail "Unbound cannot resolve google.com -- check anchor and upstream"
+    fail "Unbound cannot resolve example.com -- check anchor and upstream"
 fi
 
-if dig @127.0.0.1 google.com +short &>/dev/null; then
-    ok "Pi-hole resolves google.com"
+if dig @127.0.0.1 example.com +short &>/dev/null; then
+    ok "Pi-hole resolves example.com"
 else
-    fail "Pi-hole cannot resolve google.com"
+    fail "Pi-hole cannot resolve example.com"
 fi
 
 # ---------------------------------------------------------------------------
